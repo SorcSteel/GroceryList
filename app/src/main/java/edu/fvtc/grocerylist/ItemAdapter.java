@@ -48,6 +48,7 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
     }
 
+
     public ItemAdapter(ArrayList<Item> data, Context context)
     {
         itemData = data;
@@ -73,10 +74,19 @@ public class ItemAdapter extends RecyclerView.Adapter {
         Log.d(TAG, "onBindViewHolder: " + itemData.get(position));
         ItemViewHolder itemViewHolder = (ItemViewHolder) holder;
 
-        itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
-        itemViewHolder.getCheckBox().setChecked(itemData.get(position).isOnShoppingList());
 
+        if(MainActivity.LIST == 2)
+        {
+            // if were showing the shopping list
+            Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getDescription());
+            itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
+            itemViewHolder.getCheckBox().setChecked(itemData.get(position).isInCart());
 
+        }
+        else {
+            itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
+            itemViewHolder.getCheckBox().setChecked(itemData.get(position).isOnShoppingList());
+        }
 
     }
 

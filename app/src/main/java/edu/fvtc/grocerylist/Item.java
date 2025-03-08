@@ -36,4 +36,8 @@ public class Item {
         IsOnShoppingList = isOnShoppingList;
         IsInCart = isInCart;
     }
+    public String toString()
+    {
+        return Description + "|" + IsOnShoppingList + "|" + IsInCart;
+    }
 }
