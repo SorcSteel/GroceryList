@@ -1,4 +1,5 @@
 package edu.fvtc.grocerylist;
+
 import android.content.Context;
 import android.text.Layout;
 import android.util.Log;
@@ -22,7 +23,7 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
     private Context parentContext;
 
-    public class ItemViewHolder extends RecyclerView.ViewHolder{
+    public class ItemViewHolder extends RecyclerView.ViewHolder {
 
         public TextView tvItemName;
         public CheckBox checkBox;
@@ -37,27 +38,24 @@ public class ItemAdapter extends RecyclerView.Adapter {
             itemView.setOnClickListener(onItemClickListener);
         }
 
-        public TextView getTvItemName()
-        {
+        public TextView getTvItemName() {
             return tvItemName;
         }
-        public CheckBox getCheckBox()
-        {
+
+        public CheckBox getCheckBox() {
             return checkBox;
         }
 
     }
 
 
-    public ItemAdapter(ArrayList<Item> data, Context context)
-    {
+    public ItemAdapter(ArrayList<Item> data, Context context) {
         itemData = data;
         Log.d(TAG, "ItemAdapter: " + data.size());
         parentContext = context;
     }
 
-    public void setOnItemClickListener(View.OnClickListener itemClickListener)
-    {
+    public void setOnItemClickListener(View.OnClickListener itemClickListener) {
         Log.d(TAG, "setOnItemClickListener: ");
         onItemClickListener = itemClickListener;
     }
@@ -75,20 +73,42 @@ public class ItemAdapter extends RecyclerView.Adapter {
         ItemViewHolder itemViewHolder = (ItemViewHolder) holder;
 
 
-        if(MainActivity.LIST == 2)
-        {
+        if (MainActivity.LIST == 2) {
             // if were showing the shopping list
-            Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getDescription());
-            itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
-            itemViewHolder.getCheckBox().setChecked(itemData.get(position).isInCart());
+            for (int i = 0; i < itemData.size(); i++) {
+                Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getDescription());
+                itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
+                itemViewHolder.getCheckBox().setChecked(itemData.get(position).isInCart());
 
-        }
-        else {
+                itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+                        Log.d(TAG, "onCheckedChanged: shopping changed");
+                        boolean isInCart = itemData.get(position).isInCart();
+                        //itemViewHolder.getCheckBox().setChecked(!isInCart);
+                        itemData.get(position).setInCart(!isInCart);
+                        notifyDataSetChanged();
+                    }
+                });
+            }
+        } else {
             itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
             itemViewHolder.getCheckBox().setChecked(itemData.get(position).isOnShoppingList());
+
+            itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
+                    Log.d(TAG, "onCheckedChanged: master changed");
+                    boolean isInShoppingList = itemData.get(position).isOnShoppingList();
+                    //itemViewHolder.getCheckBox().setChecked(!isInShoppingList);
+                    itemData.get(position).setOnShoppingList(!isInShoppingList);
+                    notifyDataSetChanged();
+                }
+            });
         }
 
     }
+
 
     private void deleteItem(int position) {
         itemData.remove(position);

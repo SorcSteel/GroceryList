@@ -2,6 +2,7 @@ package edu.fvtc.grocerylist;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -25,7 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
     public static final String TAG = "MainActivity";
     public static final String FILENAME = "items.txt";
-    ArrayList<Item> items;
+    static ArrayList<Item> items;
     ArrayList<Item> inShoppingList;
     ItemAdapter itemAdapter;
     public static int LIST = 1;
@@ -42,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onClick: " + item.toString());
         }
     };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -56,24 +58,23 @@ public class MainActivity extends AppCompatActivity {
         ReadFromTextFile();
         //CreateItems();
         inShoppingList = new ArrayList<Item>();
-        if(items.isEmpty()) {
+        if (items.isEmpty()) {
             items = new ArrayList<Item>();
             Log.d(TAG, "onCreate: nothing inside already");
         }
 
-       recyclerView = findViewById(R.id.rvItems);
-       RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
-       recyclerView.setLayoutManager(layoutManager);
+        recyclerView = findViewById(R.id.rvItems);
+        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
+        recyclerView.setLayoutManager(layoutManager);
 
-       itemAdapter = new ItemAdapter(items, this);
-       itemAdapter.setOnItemClickListener(onClickListener);
+        itemAdapter = new ItemAdapter(items, this);
+        itemAdapter.setOnItemClickListener(onClickListener);
 
-       recyclerView.setAdapter(itemAdapter);
+        recyclerView.setAdapter(itemAdapter);
     }
 
     @Override
-    public boolean onCreateOptionsMenu(Menu menu)
-    {
+    public boolean onCreateOptionsMenu(Menu menu) {
         Log.d(TAG, "onCreateOptionsMenu: ");
         getMenuInflater().inflate(R.menu.menu_main, menu);
         setTitle("Master List");
@@ -81,53 +82,94 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item)
-    {
+    public boolean onOptionsItemSelected(MenuItem item) {
         Log.d(TAG, "onOptionsItemSelected: ");
         int id = item.getItemId();
-        if(id == R.id.ShowMasterList)
-        {
+        if (id == R.id.ShowMasterList) {
             Log.d(TAG, "onOptionsItemSelected: ShowMasterList");
             // create new adapter with all items
             LIST = 1;
+
+
             itemAdapter = new ItemAdapter(items, this);
             itemAdapter.setOnItemClickListener(onClickListener);
-
             recyclerView.setAdapter(itemAdapter);
             setTitle("Master List");
-        }
-        else if (id == R.id.ShowShoppingList)
-        {
+
+        } else if (id == R.id.ShowShoppingList) {
             Log.d(TAG, "onOptionsItemSelected: ShowShoppingList");
             // create new adapter with checked items
-            for (int i = 0; 0 < items.size(); i++){
-                if (items.get(i).isOnShoppingList())
-                {
-                    inShoppingList.add(new Item(items.get(i).getDescription(), items.get(i).isOnShoppingList(), items.get(i).isInCart()));
+            MainActivity.LIST = 2;
+
+            // reset isInShoppingCart
+            inShoppingList.clear();
+
+            for (Item i : items) {
+                if (i.isOnShoppingList()) {
+                    inShoppingList.add(i);
                 }
             }
-            MainActivity.LIST = 2;
-            itemAdapter = new ItemAdapter(inShoppingList, this);
-            Log.d(TAG, "onOptionsItemSelected: new adapter");
-            itemAdapter.setOnItemClickListener(onClickListener);
 
+            itemAdapter = new ItemAdapter(inShoppingList, this);
+            itemAdapter.setOnItemClickListener(onClickListener);
             recyclerView.setAdapter(itemAdapter);
             setTitle("Shopping List");
-        }
-        else if (id == R.id.AddItem)
-        {
+
+        } else if (id == R.id.AddItem) {
             Log.d(TAG, "onOptionsItemSelected: AddItem");
             // popup dialog to add item
             addItemDialog();
-        }
-        else if (id == R.id.ClearAll)
-        {
+        } else if (id == R.id.ClearAll) {
             Log.d(TAG, "onOptionsItemSelected: ClearAll");
+            if (LIST == 1)
+            {
+                for (Item i : items)
+                {
+                    i.setOnShoppingList(false);
+                }
 
-        }
-        else {
+                itemAdapter = new ItemAdapter(items, this);
+                itemAdapter.setOnItemClickListener(onClickListener);
+                recyclerView.setAdapter(itemAdapter);
+            }
+            else {
+                for (Item i : inShoppingList)
+                {
+                    i.setInCart(false);
+                }
+
+                itemAdapter = new ItemAdapter(inShoppingList, this);
+                itemAdapter.setOnItemClickListener(onClickListener);
+                recyclerView.setAdapter(itemAdapter);
+            }
+        } else {
             Log.d(TAG, "onOptionsItemSelected: DeleteChecked");
-
+            if(LIST == 1)
+            {
+                for (Item i : items)
+                {
+                    if(i.isOnShoppingList()){
+                        // NOT WORKING
+                        items.remove();
+                    }
+                }
+                itemAdapter = new ItemAdapter(items, this);
+                itemAdapter.setOnItemClickListener(onClickListener);
+                recyclerView.setAdapter(itemAdapter);
+            }
+            else {
+                for (Item i : inShoppingList)
+                {
+                    if(i.isInCart())
+                    {
+                        // NOT WORKING
+                        i.setInCart(false);
+                    }
+                }
+                itemAdapter = new ItemAdapter(inShoppingList, this);
+                itemAdapter.setOnItemClickListener(onClickListener);
+                recyclerView.setAdapter(itemAdapter);
+            }
         }
 
         return true;
@@ -149,10 +191,9 @@ public class MainActivity extends AppCompatActivity {
                                 // Get the input string
                                 EditText txtAddItem = addView.findViewById(R.id.txtAddItem);
                                 String item = txtAddItem.getText().toString();
-                                if(LIST == 2){
+                                if (LIST == 2) {
                                     items.add(new Item(item, true, false));
-                                }
-                                else {
+                                } else {
                                     items.add(new Item(item, false, false));
                                 }
                                 Log.d(TAG, "onClick: 4");
@@ -170,23 +211,20 @@ public class MainActivity extends AppCompatActivity {
                             }
                         }
                 ).show();
-        }
+    }
 
-        private void WriteToTextFile() {
+    private void WriteToTextFile() {
         try {
             FileIO fileIO = new FileIO();
             int counter = 0;
 
             String[] data = new String[items.size()];
-            for(Item item : items)
-            {
+            for (Item item : items) {
                 data[counter++] = item.toString();
             }
             fileIO.writeFile(FILENAME, this, data);
             Log.d(TAG, "WriteToTextFile: finished");
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             Log.d(TAG, "WriteToTextFile: " + e.getMessage());
         }
     }
@@ -198,25 +236,22 @@ public class MainActivity extends AppCompatActivity {
 
             items = new ArrayList<>();
 
-            for(String s : strData)
-            {
+            for (String s : strData) {
                 String[] data = s.split("\\|");
                 items.add(new Item(
                         data[0],
                         Boolean.parseBoolean(data[1]),
                         Boolean.parseBoolean(data[2])));
-                Log.d(TAG, "ReadFromText: " + items.get(items.size()-1).getDescription());
+                Log.d(TAG, "ReadFromText: " + items.get(items.size() - 1).getDescription());
             }
             Log.d(TAG, "ReadFromText: " + items.size());
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             Log.d(TAG, "ReadFromTextFile: ");
             Log.d(TAG, "ReadFromText: " + e.getMessage());
         }
     }
-    private void CreateItems()
-    {
+
+    private void CreateItems() {
         items = new ArrayList<Item>();
         items.add(new Item("Logan", false, false));
         items.add(new Item("Matthew", true, false));
