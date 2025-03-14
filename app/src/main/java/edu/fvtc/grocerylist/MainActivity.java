@@ -28,6 +28,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String FILENAME = "items.txt";
     static ArrayList<Item> items;
     ArrayList<Item> inShoppingList;
+    ArrayList<Item> holdingList;
     ItemAdapter itemAdapter;
     public static int LIST = 1;
     RecyclerView recyclerView;
@@ -146,29 +147,47 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onOptionsItemSelected: DeleteChecked");
             if(LIST == 1)
             {
+                holdingList = new ArrayList<Item>();
+
                 for (Item i : items)
                 {
-                    if(i.isOnShoppingList()){
-                        // NOT WORKING
-                        items.remove();
+                    if(!i.isOnShoppingList()){
+                        holdingList.add(i);
                     }
                 }
+
+                items = holdingList;
+                WriteToTextFile();
                 itemAdapter = new ItemAdapter(items, this);
                 itemAdapter.setOnItemClickListener(onClickListener);
                 recyclerView.setAdapter(itemAdapter);
+
             }
             else {
-                for (Item i : inShoppingList)
+                for (Item i : items)
                 {
                     if(i.isInCart())
                     {
-                        // NOT WORKING
+                        i.setOnShoppingList(false);
                         i.setInCart(false);
                     }
                 }
+                WriteToTextFile();
+
+                inShoppingList.clear();
+
+                for (Item i : items) {
+                    if (i.isOnShoppingList()) {
+                        inShoppingList.add(i);
+                    }
+                }
+
                 itemAdapter = new ItemAdapter(inShoppingList, this);
                 itemAdapter.setOnItemClickListener(onClickListener);
                 recyclerView.setAdapter(itemAdapter);
+                setTitle("Shopping List");
+
+
             }
         }
 
@@ -192,7 +211,9 @@ public class MainActivity extends AppCompatActivity {
                                 EditText txtAddItem = addView.findViewById(R.id.txtAddItem);
                                 String item = txtAddItem.getText().toString();
                                 if (LIST == 2) {
-                                    items.add(new Item(item, true, false));
+                                    Item newItem = new Item(item, true, false);
+                                    items.add(newItem);
+                                    inShoppingList.add(newItem);
                                 } else {
                                     items.add(new Item(item, false, false));
                                 }
