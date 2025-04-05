@@ -32,6 +32,7 @@ public class MainActivity extends AppCompatActivity {
     ItemAdapter itemAdapter;
     public static int LIST = 1;
     RecyclerView recyclerView;
+    GroceryListDataSource ds;
 
     private View.OnClickListener onClickListener = new View.OnClickListener() {
         @Override
@@ -55,12 +56,17 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        ReadFromTextFile();
+        Log.d(TAG, "onCreate: start");
+        //ReadFromTextFile();
         //CreateItems();
+
+        ds = new GroceryListDataSource(this);
+        items = ds.get();
         inShoppingList = new ArrayList<Item>();
+
         if (items.isEmpty()) {
-            items = new ArrayList<Item>();
+            ds.refreshData();
+            items = ds.get();
             Log.d(TAG, "onCreate: nothing inside already");
         }
 
@@ -91,10 +97,11 @@ public class MainActivity extends AppCompatActivity {
             // create new adapter with all items
             LIST = 1;
 
-
+            items = ds.get();
             itemAdapter = new ItemAdapter(items, this);
             itemAdapter.setOnItemClickListener(onClickListener);
             recyclerView.setAdapter(itemAdapter);
+
             setTitle("Master List");
 
         } else if (id == R.id.ShowShoppingList) {
@@ -114,12 +121,14 @@ public class MainActivity extends AppCompatActivity {
             itemAdapter = new ItemAdapter(inShoppingList, this);
             itemAdapter.setOnItemClickListener(onClickListener);
             recyclerView.setAdapter(itemAdapter);
+
             setTitle("Shopping List");
 
         } else if (id == R.id.AddItem) {
             Log.d(TAG, "onOptionsItemSelected: AddItem");
             // popup dialog to add item
             addItemDialog();
+
         } else if (id == R.id.ClearAll) {
             Log.d(TAG, "onOptionsItemSelected: ClearAll");
             if (LIST == 1)
@@ -127,8 +136,10 @@ public class MainActivity extends AppCompatActivity {
                 for (Item i : items)
                 {
                     i.setOnShoppingList(false);
+                    ds.update(i);
                 }
 
+                items = ds.get();
                 itemAdapter = new ItemAdapter(items, this);
                 itemAdapter.setOnItemClickListener(onClickListener);
                 recyclerView.setAdapter(itemAdapter);
@@ -137,8 +148,10 @@ public class MainActivity extends AppCompatActivity {
                 for (Item i : inShoppingList)
                 {
                     i.setInCart(false);
+                    ds.update(i);
                 }
 
+                items = ds.get();
                 itemAdapter = new ItemAdapter(inShoppingList, this);
                 itemAdapter.setOnItemClickListener(onClickListener);
                 recyclerView.setAdapter(itemAdapter);
@@ -147,32 +160,44 @@ public class MainActivity extends AppCompatActivity {
             Log.d(TAG, "onOptionsItemSelected: DeleteChecked");
             if(LIST == 1)
             {
+                // if on master list delete from database
                 holdingList = new ArrayList<Item>();
 
+                // For each item checked...
                 for (Item i : items)
                 {
-                    if(!i.isOnShoppingList()){
+                    if(i.isOnShoppingList()){
                         holdingList.add(i);
                     }
                 }
 
-                items = holdingList;
-                WriteToTextFile();
+                // remove from database
+                for (Item i : holdingList)
+                {
+                    ds.delete(i.getId());
+                }
+
+                items = ds.get();
+
                 itemAdapter = new ItemAdapter(items, this);
                 itemAdapter.setOnItemClickListener(onClickListener);
                 recyclerView.setAdapter(itemAdapter);
 
             }
             else {
+                // if on shopping list, remove from isOnShoppingList (update)
+
                 for (Item i : items)
                 {
                     if(i.isInCart())
                     {
                         i.setOnShoppingList(false);
                         i.setInCart(false);
+                        ds.update(i);
                     }
                 }
-                WriteToTextFile();
+                items = ds.get();
+                //WriteToTextFile();
 
                 inShoppingList.clear();
 
@@ -212,14 +237,18 @@ public class MainActivity extends AppCompatActivity {
                                 String item = txtAddItem.getText().toString();
                                 if (LIST == 2) {
                                     Item newItem = new Item(item, true, false);
+                                    ds.insert(newItem);
                                     items.add(newItem);
                                     inShoppingList.add(newItem);
                                 } else {
-                                    items.add(new Item(item, false, false));
+                                    Item newItem = new Item(item, false, false);
+                                    items.add(newItem);
+                                    ds.insert(newItem);
                                 }
                                 Log.d(TAG, "onClick: 4");
 
-                                WriteToTextFile();
+                                items = ds.get();
+                                //WriteToTextFile();
                                 itemAdapter.notifyItemInserted(items.size());
                             }
                         })

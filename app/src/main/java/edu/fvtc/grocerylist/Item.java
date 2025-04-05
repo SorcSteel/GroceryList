@@ -2,6 +2,7 @@ package edu.fvtc.grocerylist;
 
 public class Item {
 
+    private int Id;
     private String Description;
     private boolean IsOnShoppingList;
     private boolean IsInCart;
@@ -36,8 +37,25 @@ public class Item {
         IsOnShoppingList = isOnShoppingList;
         IsInCart = isInCart;
     }
+    public Item(int id, String description, boolean isOnShoppingList, boolean isInCart)
+    {
+        Id = id;
+        Description = description;
+        IsOnShoppingList = isOnShoppingList;
+        IsInCart = isInCart;
+    }
+    public Item()
+    {   }
     public String toString()
     {
-        return Description + "|" + IsOnShoppingList + "|" + IsInCart;
+        return  Id + "|" + Description + "|" + IsOnShoppingList + "|" + IsInCart;
+    }
+
+    public int getId() {
+        return Id;
+    }
+
+    public void setId(int id) {
+        Id = id;
     }
 }
