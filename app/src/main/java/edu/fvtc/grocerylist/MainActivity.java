@@ -26,7 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
     public static final String TAG = "MainActivity";
     public static final String FILENAME = "items.txt";
-    static ArrayList<Item> items;
+    ArrayList<Item> items;
     ArrayList<Item> inShoppingList;
     ArrayList<Item> holdingList;
     ItemAdapter itemAdapter;

@@ -16,8 +16,8 @@ public class GroceryListDBHelper extends SQLiteOpenHelper {
     public static final String CREATE_TEAM_SQL =
             "create table tblGroceryList (_id integer primary key autoincrement, "
                     + "description text not null, "
-                    + "isOnShoppingCart int not null, "
-                    + "isInCart int not null)";
+                    + "isOnShoppingCart integer not null, "
+                    + "isInCart integer not null)";
 
     public GroceryListDBHelper(@Nullable Context context,
                         @Nullable String name,
@@ -30,6 +30,7 @@ public class GroceryListDBHelper extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase sqLiteDatabase) {
         Log.d(TAG, "onCreate: " + CREATE_TEAM_SQL);
         sqLiteDatabase.execSQL(CREATE_TEAM_SQL);
+        Log.d(TAG, "onCreate: done");
     }
 
     @Override

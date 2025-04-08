@@ -38,13 +38,13 @@ public class GroceryListDataSource {
     public void refreshData() {
         Log.d(TAG, "refreshData: ");
         ArrayList<Item> items = new ArrayList<Item>();
-        items.add(new Item(1,"Eggs", true, false));
-        items.add(new Item(2,"Milk", true, false));
-        items.add(new Item(3,"Bread", true, true));
-        items.add(new Item(4,"Butter", true, true));
+        items.add(new Item("Eggs", true, false));
+        items.add(new Item("Milk", true, false));
+        items.add(new Item("Bread", true, true));
+        items.add(new Item("Butter", true, true));
 
         int results = 0;
-        for(Item item: items)
+        for(Item item : items)
         {
             results += insert(item);
         }
@@ -108,14 +108,11 @@ public class GroceryListDataSource {
                 Log.d(TAG, "get: in cursor");
                 item = new Item();
                 item.setId(cursor.getInt(0));
-                Log.d(TAG, "get: 1");
 
                 item.setDescription(cursor.getString(1));
-                Log.d(TAG, "get: 2");
 
                 Boolean onList = (cursor.getInt(2) == 1);
                 item.setOnShoppingList(onList);
-                Log.d(TAG, "get: 3");
 
                 Boolean inCart = (cursor.getInt(3) == 1);
                 item.setInCart(inCart);
