@@ -38,9 +38,9 @@ public class GroceryListDataSource {
     public void refreshData() {
         Log.d(TAG, "refreshData: ");
         ArrayList<Item> items = new ArrayList<Item>();
-        items.add(new Item(1,"Eggs", true, false));
-        items.add(new Item(2,"Milk", true, false));
-        items.add(new Item(3,"Bread", true, true));
+        items.add(new Item(1,"Eggs", false, false));
+        items.add(new Item(2,"Milk", false, false));
+        items.add(new Item(3,"Bread", true, false));
         items.add(new Item(4,"Butter", true, true));
 
         int results = 0;
@@ -237,10 +237,8 @@ public class GroceryListDataSource {
         try{
             ContentValues values = new ContentValues();
             values.put("description", item.getDescription());
-            int a = item.isOnShoppingList() ? 1 : 0;
-            values.put("isOnShoppingList", a);
-            int b = item.isInCart() ? 1 : 0;
-            values.put("isInCart", b);
+            values.put("isOnShoppingList", item.isOnShoppingList());
+            values.put("isInCart", item.isInCart());
 
             rowsaffected = (int)database.insert("tblGroceryList", null, values);
         }

@@ -16,8 +16,8 @@ public class GroceryListDBHelper extends SQLiteOpenHelper {
     public static final String CREATE_TEAM_SQL =
             "create table tblGroceryList (_id integer primary key autoincrement, "
                     + "description text not null, "
-                    + "isOnShoppingCart int not null, "
-                    + "isInCart int not null)";
+                    + "isOnShoppingCart bit not null, "
+                    + "isInCart bit not null)";
 
     public GroceryListDBHelper(@Nullable Context context,
                         @Nullable String name,

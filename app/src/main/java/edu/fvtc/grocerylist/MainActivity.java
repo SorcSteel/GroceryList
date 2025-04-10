@@ -237,11 +237,13 @@ public class MainActivity extends AppCompatActivity {
                                 String item = txtAddItem.getText().toString();
                                 if (LIST == 2) {
                                     Item newItem = new Item(item, true, false);
+                                    newItem.setId(ds.getNewId());
                                     ds.insert(newItem);
                                     items.add(newItem);
                                     inShoppingList.add(newItem);
                                 } else {
                                     Item newItem = new Item(item, false, false);
+                                    newItem.setId(ds.getNewId());
                                     items.add(newItem);
                                     ds.insert(newItem);
                                 }
