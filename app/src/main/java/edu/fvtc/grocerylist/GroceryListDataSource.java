@@ -130,6 +130,7 @@ public class GroceryListDataSource {
             e.printStackTrace();
         }
         close();
+        Log.d(TAG, "get: " + items.size());
         return items;
     }
 

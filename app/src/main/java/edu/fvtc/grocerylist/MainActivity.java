@@ -74,10 +74,7 @@ public class MainActivity extends AppCompatActivity {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
         recyclerView.setLayoutManager(layoutManager);
 
-        itemAdapter = new ItemAdapter(items, this);
-        itemAdapter.setOnItemClickListener(onClickListener);
-
-        recyclerView.setAdapter(itemAdapter);
+        setAdapter(1);
     }
 
     @Override
@@ -98,9 +95,7 @@ public class MainActivity extends AppCompatActivity {
             LIST = 1;
 
             items = ds.get();
-            itemAdapter = new ItemAdapter(items, this);
-            itemAdapter.setOnItemClickListener(onClickListener);
-            recyclerView.setAdapter(itemAdapter);
+            setAdapter(1);
 
             setTitle("Master List");
 
@@ -118,10 +113,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            itemAdapter = new ItemAdapter(inShoppingList, this);
-            itemAdapter.setOnItemClickListener(onClickListener);
-            recyclerView.setAdapter(itemAdapter);
-
+            setAdapter(2);
             setTitle("Shopping List");
 
         } else if (id == R.id.AddItem) {
@@ -140,9 +132,7 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 items = ds.get();
-                itemAdapter = new ItemAdapter(items, this);
-                itemAdapter.setOnItemClickListener(onClickListener);
-                recyclerView.setAdapter(itemAdapter);
+                setAdapter(1);
             }
             else {
                 for (Item i : inShoppingList)
@@ -152,9 +142,7 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 items = ds.get();
-                itemAdapter = new ItemAdapter(inShoppingList, this);
-                itemAdapter.setOnItemClickListener(onClickListener);
-                recyclerView.setAdapter(itemAdapter);
+                setAdapter(2);
             }
         } else {
             Log.d(TAG, "onOptionsItemSelected: DeleteChecked");
@@ -179,9 +167,7 @@ public class MainActivity extends AppCompatActivity {
 
                 items = ds.get();
 
-                itemAdapter = new ItemAdapter(items, this);
-                itemAdapter.setOnItemClickListener(onClickListener);
-                recyclerView.setAdapter(itemAdapter);
+                setAdapter(1);
 
             }
             else {
@@ -207,9 +193,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
-                itemAdapter = new ItemAdapter(inShoppingList, this);
-                itemAdapter.setOnItemClickListener(onClickListener);
-                recyclerView.setAdapter(itemAdapter);
+                setAdapter(2);
                 setTitle("Shopping List");
 
 
@@ -217,6 +201,21 @@ public class MainActivity extends AppCompatActivity {
         }
 
         return true;
+    }
+
+    private void setAdapter(int type) {
+        if (type == 1)
+        {
+            itemAdapter = new ItemAdapter(items, this);
+            itemAdapter.setOnItemClickListener(onClickListener);
+            recyclerView.setAdapter(itemAdapter);
+        }
+        else
+        {
+            itemAdapter = new ItemAdapter(inShoppingList, this);
+            itemAdapter.setOnItemClickListener(onClickListener);
+            recyclerView.setAdapter(itemAdapter);
+        }
     }
 
     private void addItemDialog() {
@@ -237,14 +236,15 @@ public class MainActivity extends AppCompatActivity {
                                 String item = txtAddItem.getText().toString();
                                 if (LIST == 2) {
                                     Item newItem = new Item(item, true, false);
+
                                     newItem.setId(ds.getNewId());
+
                                     ds.insert(newItem);
-                                    items.add(newItem);
-                                    inShoppingList.add(newItem);
+                                    // inShoppingList.add(newItem);
                                 } else {
                                     Item newItem = new Item(item, false, false);
+
                                     newItem.setId(ds.getNewId());
-                                    items.add(newItem);
                                     ds.insert(newItem);
                                 }
                                 Log.d(TAG, "onClick: 4");
