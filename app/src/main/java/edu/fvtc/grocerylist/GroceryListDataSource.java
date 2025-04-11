@@ -211,8 +211,10 @@ public class GroceryListDataSource {
         try{
             ContentValues values = new ContentValues();
             values.put("description", item.getDescription());
-            values.put("isOnShoppingList", item.isOnShoppingList());
-            values.put("isInCart", item.isInCart());
+            int a = item.isOnShoppingList() ? 1 : 0;
+            values.put("isOnShoppingCart", a);
+            int b = item.isInCart() ? 1 : 0;
+            values.put("isInCart", b);
 
 
             String where = "_id = " + item.getId();
@@ -236,7 +238,7 @@ public class GroceryListDataSource {
             ContentValues values = new ContentValues();
             values.put("description", item.getDescription());
             int a = item.isOnShoppingList() ? 1 : 0;
-            values.put("isOnShoppingList", a);
+            values.put("isOnShoppingCart", a);
             int b = item.isInCart() ? 1 : 0;
             values.put("isInCart", b);
 

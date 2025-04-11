@@ -74,7 +74,7 @@ public class MainActivity extends AppCompatActivity {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
         recyclerView.setLayoutManager(layoutManager);
 
-        setAdapter(1);
+        setAdapter(LIST);
     }
 
     @Override
@@ -95,7 +95,6 @@ public class MainActivity extends AppCompatActivity {
             LIST = 1;
 
             items = ds.get();
-            setAdapter(1);
 
             setTitle("Master List");
 
@@ -113,7 +112,6 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            setAdapter(2);
             setTitle("Shopping List");
 
         } else if (id == R.id.AddItem) {
@@ -132,7 +130,6 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 items = ds.get();
-                setAdapter(1);
             }
             else {
                 for (Item i : inShoppingList)
@@ -142,8 +139,8 @@ public class MainActivity extends AppCompatActivity {
                 }
 
                 items = ds.get();
-                setAdapter(2);
             }
+            //setAdapter(LIST);
         } else {
             Log.d(TAG, "onOptionsItemSelected: DeleteChecked");
             if(LIST == 1)
@@ -159,16 +156,13 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
-                // remove from database
+                // remove them from database
                 for (Item i : holdingList)
                 {
-                    ds.delete(i.getId());
+                    ds.delete(i);
                 }
 
                 items = ds.get();
-
-                setAdapter(1);
-
             }
             else {
                 // if on shopping list, remove from isOnShoppingList (update)
@@ -193,13 +187,10 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
 
-                setAdapter(2);
                 setTitle("Shopping List");
-
-
             }
         }
-
+        setAdapter(LIST);
         return true;
     }
 
@@ -251,7 +242,9 @@ public class MainActivity extends AppCompatActivity {
 
                                 items = ds.get();
                                 //WriteToTextFile();
-                                itemAdapter.notifyItemInserted(items.size());
+
+                                // To add to the list immediately
+                                setAdapter(LIST);
                             }
                         })
                 .setNegativeButton(("Cancel"),

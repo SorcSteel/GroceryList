@@ -72,9 +72,11 @@ public class ItemAdapter extends RecyclerView.Adapter {
         Log.d(TAG, "onBindViewHolder: " + itemData.get(position));
         ItemViewHolder itemViewHolder = (ItemViewHolder) holder;
 
+        GroceryListDataSource ds = new GroceryListDataSource(parentContext);
 
         if (MainActivity.LIST == 2) {
             // if were showing the shopping list
+
             for (int i = 0; i < itemData.size(); i++) {
                 Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getDescription());
                 itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
@@ -87,11 +89,15 @@ public class ItemAdapter extends RecyclerView.Adapter {
                         boolean isInCart = itemData.get(position).isInCart();
                         //itemViewHolder.getCheckBox().setChecked(!isInCart);
                         itemData.get(position).setInCart(!isInCart);
+                        ds.update(itemData.get(position));
+
                         notifyDataSetChanged();
                     }
                 });
             }
         } else {
+            // If showing master list
+
             itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
             itemViewHolder.getCheckBox().setChecked(itemData.get(position).isOnShoppingList());
 
@@ -102,6 +108,7 @@ public class ItemAdapter extends RecyclerView.Adapter {
                     boolean isInShoppingList = itemData.get(position).isOnShoppingList();
                     //itemViewHolder.getCheckBox().setChecked(!isInShoppingList);
                     itemData.get(position).setOnShoppingList(!isInShoppingList);
+                    ds.update(itemData.get(position));
                     notifyDataSetChanged();
                 }
             });
