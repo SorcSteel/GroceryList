@@ -108,14 +108,11 @@ public class GroceryListDataSource {
                 Log.d(TAG, "get: in cursor");
                 item = new Item();
                 item.setId(cursor.getInt(0));
-                Log.d(TAG, "get: 1");
 
                 item.setDescription(cursor.getString(1));
-                Log.d(TAG, "get: 2");
 
                 Boolean onList = (cursor.getInt(2) == 1);
                 item.setOnShoppingList(onList);
-                Log.d(TAG, "get: 3");
 
                 Boolean inCart = (cursor.getInt(3) == 1);
                 item.setInCart(inCart);
@@ -237,8 +234,10 @@ public class GroceryListDataSource {
         try{
             ContentValues values = new ContentValues();
             values.put("description", item.getDescription());
-            values.put("isOnShoppingList", item.isOnShoppingList());
-            values.put("isInCart", item.isInCart());
+            int a = item.isOnShoppingList() ? 1 : 0;
+            values.put("isOnShoppingList", a);
+            int b = item.isInCart() ? 1 : 0;
+            values.put("isInCart", b);
 
             rowsaffected = (int)database.insert("tblGroceryList", null, values);
         }
