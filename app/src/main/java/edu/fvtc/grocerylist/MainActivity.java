@@ -1,6 +1,7 @@
 package edu.fvtc.grocerylist;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
@@ -24,15 +25,17 @@ import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
+    public static final String API = "https://fvtcdp.azurewebsites.net/api/GroceryList";
     public static final String TAG = "MainActivity";
     public static final String FILENAME = "items.txt";
+    public static String owner;
     static ArrayList<Item> items;
     ArrayList<Item> inShoppingList;
     ArrayList<Item> holdingList;
     ItemAdapter itemAdapter;
     public static int LIST = 1;
     RecyclerView recyclerView;
-    GroceryListDataSource ds;
+    //GroceryListDataSource ds;
 
     private View.OnClickListener onClickListener = new View.OnClickListener() {
         @Override
@@ -60,21 +63,52 @@ public class MainActivity extends AppCompatActivity {
         //ReadFromTextFile();
         //CreateItems();
 
-        ds = new GroceryListDataSource(this);
-        items = ds.get();
+        //ds = new GroceryListDataSource(this);
+        //items = ds.get();
+
+        owner = getSharedPreferences("owner", Context.MODE_PRIVATE).getString("owner", "");
+
+        if (owner.isEmpty())
+        {
+            // start new activity to set it
+        }
+
+        readFromAPI();
         inShoppingList = new ArrayList<Item>();
 
-        if (items.isEmpty()) {
-            ds.refreshData();
-            items = ds.get();
-            Log.d(TAG, "onCreate: nothing inside already");
-        }
+        //if (items.isEmpty()) {
+        //    ds.refreshData();
+        //    items = ds.get();
+        //    Log.d(TAG, "onCreate: nothing inside already");
+        //}
 
         recyclerView = findViewById(R.id.rvItems);
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
         recyclerView.setLayoutManager(layoutManager);
 
         setAdapter(LIST);
+    }
+    private void readFromAPI() {
+        try {
+            Log.d(TAG, "readFromAPI: Start");
+
+            RestClient.execGetRequest(API, this,
+                    new VolleyCallback() {
+                        @Override
+                        public <T> void onSuccess(ArrayList<T> result) {
+                            Log.d(TAG, "onSuccess: Successful");
+                            items = (ArrayList<Item>) result;
+                            setAdapter(LIST);
+                        }
+                    },
+                    Item.class);
+
+            Log.d(TAG, "readFromAPI: End");
+        }
+        catch (Exception e)
+        {
+            Log.d(TAG, "readFromAPI: " + e.getMessage());
+        }
     }
 
     @Override
@@ -94,7 +128,8 @@ public class MainActivity extends AppCompatActivity {
             // create new adapter with all items
             LIST = 1;
 
-            items = ds.get();
+            //items = ds.get();
+            readFromAPI();
 
             setTitle("Master List");
 
@@ -126,19 +161,41 @@ public class MainActivity extends AppCompatActivity {
                 for (Item i : items)
                 {
                     i.setOnShoppingList(false);
-                    ds.update(i);
+                    RestClient.execPutRequest(i,
+                            API + "/" + i.getId(),
+                            MainActivity.this,
+                            new VolleyCallback() {
+                                @Override
+                                public <T> void onSuccess(ArrayList<T> result) {
+                                    i.setId(((Item)result.get(0)).getId());
+                                    Log.d(TAG, "onSuccess: ");
+                                }
+                            }, Item.class);
+                    //ds.update(i);
                 }
 
-                items = ds.get();
+                readFromAPI();
+                //items = ds.get();
             }
             else {
                 for (Item i : inShoppingList)
                 {
                     i.setInCart(false);
-                    ds.update(i);
+                    RestClient.execPutRequest(i,
+                            API + "/" + i.getId(),
+                            MainActivity.this,
+                            new VolleyCallback() {
+                                @Override
+                                public <T> void onSuccess(ArrayList<T> result) {
+                                    i.setId(((Item)result.get(0)).getId());
+                                    Log.d(TAG, "onSuccess: ");
+                                }
+                            }, Item.class);
+                    //ds.update(i);
                 }
 
-                items = ds.get();
+                readFromAPI();
+                //items = ds.get();
             }
             //setAdapter(LIST);
         } else {
@@ -159,10 +216,20 @@ public class MainActivity extends AppCompatActivity {
                 // remove them from database
                 for (Item i : holdingList)
                 {
-                    ds.delete(i);
+                    RestClient.execDeleteRequest(i,
+                            API + "/" + i.getId(),
+                            MainActivity.this,
+                            new VolleyCallback() {
+                                @Override
+                                public <T> void onSuccess(ArrayList<T> result) {
+                                    // For API we dont have to do anything, just call the get method
+                                }
+                            }, Item.class);
+                    //ds.delete(i);
                 }
 
-                items = ds.get();
+                readFromAPI();
+                //items = ds.get();
             }
             else {
                 // if on shopping list, remove from isOnShoppingList (update)
@@ -173,10 +240,21 @@ public class MainActivity extends AppCompatActivity {
                     {
                         i.setOnShoppingList(false);
                         i.setInCart(false);
-                        ds.update(i);
+                        RestClient.execPutRequest(i,
+                                API + "/" + i.getId(),
+                                MainActivity.this,
+                                new VolleyCallback() {
+                                    @Override
+                                    public <T> void onSuccess(ArrayList<T> result) {
+                                        i.setId(((Item)result.get(0)).getId());
+                                        Log.d(TAG, "onSuccess: ");
+                                    }
+                                }, Item.class);
+                        //ds.update(i);
                     }
                 }
-                items = ds.get();
+                readFromAPI();
+                //items = ds.get();
                 //WriteToTextFile();
 
                 inShoppingList.clear();
@@ -225,22 +303,34 @@ public class MainActivity extends AppCompatActivity {
                                 // Get the input string
                                 EditText txtAddItem = addView.findViewById(R.id.txtAddItem);
                                 String item = txtAddItem.getText().toString();
+                                int size = items.size() + 1;
                                 if (LIST == 2) {
-                                    Item newItem = new Item(item, true, false);
+                                    Item newItem = new Item(size, item,true, false, owner, 0.0, 0.0, "");
+                                    RestClient.execPostRequest(newItem,
+                                            API,
+                                            MainActivity.this,
+                                            new VolleyCallback() {
+                                                @Override
+                                                public <T> void onSuccess(ArrayList<T> result) {
+                                                    newItem.setId(((Item)result.get(0)).getId());
+                                                    Log.d(TAG, "onSuccess: ");
+                                                }
+                                            }, Item.class);
 
-                                    newItem.setId(ds.getNewId());
+                                    //newItem.setId(ds.getNewId());
 
-                                    ds.insert(newItem);
+                                    //ds.insert(newItem);
                                     // inShoppingList.add(newItem);
                                 } else {
-                                    Item newItem = new Item(item, false, false);
+                                    Item newItem = new Item(size, item, false, false, owner, 0.0, 0.0, "");
 
-                                    newItem.setId(ds.getNewId());
-                                    ds.insert(newItem);
+                                    //newItem.setId(ds.getNewId());
+                                    //ds.insert(newItem);
                                 }
                                 Log.d(TAG, "onClick: 4");
 
-                                items = ds.get();
+                                readFromAPI();
+                                //items = ds.get();
                                 //WriteToTextFile();
 
                                 // To add to the list immediately
