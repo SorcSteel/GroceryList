@@ -1,6 +1,9 @@
 package edu.fvtc.grocerylist;
 
+import static edu.fvtc.grocerylist.MainActivity.API;
+
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.text.Layout;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -9,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -27,12 +31,14 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
         public TextView tvItemName;
         public CheckBox checkBox;
+        private ImageButton imageButtonPhoto;
 
         //private View.OnClickListener onClickListener;
         public ItemViewHolder(@NonNull View itemView) {
             super(itemView);
             tvItemName = itemView.findViewById(R.id.tvItemName);
             checkBox = itemView.findViewById(R.id.chkbx);
+            imageButtonPhoto = itemView.findViewById(R.id.imageView);
 
             itemView.setTag(this);
             itemView.setOnClickListener(onItemClickListener);
@@ -44,6 +50,11 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
         public CheckBox getCheckBox() {
             return checkBox;
+        }
+
+        public ImageButton getImageButtonPhoto()
+        {
+            return imageButtonPhoto;
         }
 
     }
@@ -74,41 +85,103 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
         GroceryListDataSource ds = new GroceryListDataSource(parentContext);
 
+
         if (MainActivity.LIST == 2) {
             // if were showing the shopping list
+            boolean checked;
+            Item item = itemData.get(position);
 
             for (int i = 0; i < itemData.size(); i++) {
-                Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getDescription());
-                itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
-                itemViewHolder.getCheckBox().setChecked(itemData.get(position).isInCart());
+                Log.d(TAG, "onBindViewHolder: " + itemData.get(position).getItem());
+                itemViewHolder.getTvItemName().setText(itemData.get(position).getItem());
+                if (itemData.get(position).isInCart() == 1) {
+                    checked = true;
+                }
+                else {
+                    checked = false;
+                }
+                itemViewHolder.getCheckBox().setChecked(checked);
+
+                Bitmap itemPhoto = item.getPhoto();
+                if(itemPhoto != null) {
+                    ItemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
+                }
+                else {
+                    ItemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
+                }
 
                 itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                     @Override
                     public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
                         Log.d(TAG, "onCheckedChanged: shopping changed");
-                        boolean isInCart = itemData.get(position).isInCart();
+                        int isInCart = itemData.get(position).isInCart();
                         //itemViewHolder.getCheckBox().setChecked(!isInCart);
-                        itemData.get(position).setInCart(!isInCart);
+                        if (isInCart == 1) {
+                            itemData.get(position).setInCart(0);
+                        }
+                        else {
+                            itemData.get(position).setInCart(1);
+                        }
                         ds.update(itemData.get(position));
-
+                        RestClient.execPutRequest(itemData.get(position),
+                                API + "/" + itemData.get(position).getId(),
+                                parentContext,
+                                new VolleyCallback() {
+                                    @Override
+                                    public <T> void onSuccess(ArrayList<T> result) {
+                                        itemData.remove(itemData.get(position));
+                                        Log.d(TAG, "onSuccess: ");
+                                    }
+                                }, Item.class);
                         notifyDataSetChanged();
                     }
                 });
             }
         } else {
             // If showing master list
+            boolean checked;
+            Item item = itemData.get(position);
+            itemViewHolder.getTvItemName().setText(itemData.get(position).getItem());
 
-            itemViewHolder.getTvItemName().setText(itemData.get(position).getDescription());
-            itemViewHolder.getCheckBox().setChecked(itemData.get(position).isOnShoppingList());
+            if (itemData.get(position).isOnShoppingList() == 1) {
+                checked = true;
+            }
+            else {
+                checked = false;
+            }
+            itemViewHolder.getCheckBox().setChecked(checked);
+
+            Bitmap itemPhoto = item.getPhoto();
+            if(itemPhoto != null) {
+                ItemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
+            }
+            else {
+                ItemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
+            }
 
             itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton compoundButton, boolean b) {
                     Log.d(TAG, "onCheckedChanged: master changed");
-                    boolean isInShoppingList = itemData.get(position).isOnShoppingList();
+                    int isInShoppingList = itemData.get(position).isOnShoppingList();
                     //itemViewHolder.getCheckBox().setChecked(!isInShoppingList);
-                    itemData.get(position).setOnShoppingList(!isInShoppingList);
+                    if (isInShoppingList == 1) {
+                        itemData.get(position).setOnShoppingList(0);
+                    }
+                    else {
+                        itemData.get(position).setOnShoppingList(1);
+                    }
                     ds.update(itemData.get(position));
+                    RestClient.execPutRequest(itemData.get(position),
+                            API + "/" + itemData.get(position).getId(),
+                            parentContext,
+                            new VolleyCallback() {
+                                @Override
+                                public <T> void onSuccess(ArrayList<T> result) {
+                                    itemData.remove(itemData.get(position));
+                                    Log.d(TAG, "onSuccess: ");
+                                }
+                            }, Item.class);
                     notifyDataSetChanged();
                 }
             });

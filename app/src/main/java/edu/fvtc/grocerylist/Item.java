@@ -14,14 +14,15 @@ import java.io.Serializable;
 
 public class Item {
 public static final String TAG = "Item";
-    private int Id;
-    private String Description;
-    private boolean IsOnShoppingList;
-    private boolean IsInCart;
-    private String Owner;
-    private Double Longitude;
-    private Double Latitude;
+    private int id;
+    private String item;
+    private int isOnShoppingList;
+    private int isInCart;
+    private String owner;
+    private Double longitude;
+    private Double latitude;
     private String photoJson;
+    private Bitmap photo;
     public Bitmap getPhoto(){
         return photo;
     }
@@ -38,56 +39,70 @@ public static final String TAG = "Item";
             photoJson = Base64.encodeToString(imageBytes, Base64.NO_WRAP);
         }
     }
-    private Bitmap photo;
 
-    public String getDescription() {
-        return Description;
+    public String getItem() {
+        return item;
     }
 
-    public void setDescription(String description) {
-        Description = description;
+    public void setItem(String item) {
+        this.item = item;
     }
 
-    public boolean isOnShoppingList() {
-        return IsOnShoppingList;
+    public int isOnShoppingList() {
+        return isOnShoppingList;
     }
 
-    public void setOnShoppingList(boolean onShoppingList) {
-        IsOnShoppingList = onShoppingList;
+    public void setOnShoppingList(int onShoppingList) {
+        isOnShoppingList = onShoppingList;
     }
 
-    public boolean isInCart() {
-        return IsInCart;
+    public int isInCart() {
+        return isInCart;
     }
 
-    public void setInCart(boolean inCart) {
-        IsInCart = inCart;
+    public void setInCart(int inCart) {
+        isInCart = inCart;
     }
 
     public Item(int id,
-                String description,
-                Boolean isOnShoppingList,
-                Boolean isInCart,
+                String item,
+                int isOnShoppingList,
+                int isInCart,
                 String owner,
                 Double latitude,
-                Double longitude,
-                String photoJson)
+                Double longitude)
     {
-        this.Id = id;
-        this.Description = description;
-        this.IsOnShoppingList = isOnShoppingList;
-        this.IsInCart = isInCart;
-        this.Owner = owner;
-        this.Latitude = latitude;
-        this.Longitude = longitude;
+        this.id = id;
+        this.item = item;
+        this.isOnShoppingList = isOnShoppingList;
+        this.isInCart = isInCart;
+        this.owner = owner;
+        this.latitude = latitude;
+        this.longitude = longitude;
+    }public Item(int id,
+                 String item,
+                 int isOnShoppingList,
+                 int isInCart,
+                 String owner,
+                 Double latitude,
+                 Double longitude,
+                 String photoJson)
+    {
+        this.id = id;
+        this.item = item;
+        this.isOnShoppingList = isOnShoppingList;
+        this.isInCart = isInCart;
+        this.owner = owner;
+        this.latitude = latitude;
+        this.longitude = longitude;
         this.photoJson = photoJson;
     }
     public Item(JSONObject item) {
         try {
             this.setId(item.getInt("id"));
-            this.setDescription(item.getString("description"));
-            this.setOnShoppingList(item.getBoolean("isOnShoppingList"));
-            this.setInCart(item.getBoolean("isInCart"));
+            this.setItem(item.getString("item"));
+            this.setOnShoppingList(item.getInt("isOnShoppingList"));
+            this.setInCart(item.getInt("isInCart"));
             this.setOwner(item.getString("owner"));
             this.setLatitude(item.getDouble("latitude"));
             this.setLongitude(item.getDouble("longitude"));
@@ -109,55 +124,55 @@ public static final String TAG = "Item";
 
     }
 
-    public Item(String description, boolean isOnShoppingList, boolean isInCart)
+    public Item(String item, int isOnShoppingList, int isInCart)
     {
-        Description = description;
-        IsOnShoppingList = isOnShoppingList;
-        IsInCart = isInCart;
+        this.item = item;
+        this.isOnShoppingList = isOnShoppingList;
+        this.isInCart = isInCart;
     }
-    public Item(int id, String description, boolean isOnShoppingList, boolean isInCart)
+    public Item(int id, String item, int isOnShoppingList, int isInCart)
     {
-        Id = id;
-        Description = description;
-        IsOnShoppingList = isOnShoppingList;
-        IsInCart = isInCart;
+        this.id = id;
+        this.item = item;
+        this.isOnShoppingList = isOnShoppingList;
+        this.isInCart = isInCart;
     }
     public Item()
     {   }
     public String toString()
     {
-        return  Id + "|" + Description + "|" + IsOnShoppingList + "|" + IsInCart;
+        return  id + "|" + item + "|" + isOnShoppingList + "|" + isInCart;
     }
 
     public int getId() {
-        return Id;
+        return id;
     }
 
     public void setId(int id) {
-        Id = id;
+        this.id = id;
     }
 
     public String getOwner() {
-        return Owner;
+        return owner;
     }
 
     public void setOwner(String owner) {
-        Owner = owner;
+        this.owner = owner;
     }
 
     public Double getLongitude() {
-        return Longitude;
+        return longitude;
     }
 
     public void setLongitude(Double longitude) {
-        Longitude = longitude;
+        longitude = longitude;
     }
 
     public Double getLatitude() {
-        return Latitude;
+        return latitude;
     }
 
     public void setLatitude(Double latitude) {
-        Latitude = latitude;
+        latitude = latitude;
     }
 }

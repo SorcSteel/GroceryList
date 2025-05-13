@@ -38,10 +38,10 @@ public class GroceryListDataSource {
     public void refreshData() {
         Log.d(TAG, "refreshData: ");
         ArrayList<Item> items = new ArrayList<Item>();
-        items.add(new Item(1,"Eggs", false, false));
-        items.add(new Item(2,"Milk", false, false));
-        items.add(new Item(3,"Bread", true, false));
-        items.add(new Item(4,"Butter", true, true));
+        //items.add(new Item(1,"Eggs", false, false));
+        //items.add(new Item(2,"Milk", false, false));
+        //items.add(new Item(3,"Bread", true, false));
+        //items.add(new Item(4,"Butter", true, true));
 
         int results = 0;
         for(Item item: items)
@@ -68,13 +68,13 @@ public class GroceryListDataSource {
                 item = new Item();
                 item.setId(cursor.getInt(0));
 
-                item.setDescription(cursor.getString(1));
+                //.setDescription(cursor.getString(1));
 
                 Boolean onList = (cursor.getInt(2) == 1);
-                item.setOnShoppingList(onList);
+                //item.setOnShoppingList(onList);
 
                 Boolean inCart = (cursor.getInt(3) == 1);
-                item.setInCart(inCart);
+                //item.setInCart(inCart);
 
 
                 Log.d(TAG, "get: " + item.toString());
@@ -109,13 +109,13 @@ public class GroceryListDataSource {
                 item = new Item();
                 item.setId(cursor.getInt(0));
 
-                item.setDescription(cursor.getString(1));
+                //item.setDescription(cursor.getString(1));
 
                 Boolean onList = (cursor.getInt(2) == 1);
-                item.setOnShoppingList(onList);
+                //item.setOnShoppingList(onList);
 
                 Boolean inCart = (cursor.getInt(3) == 1);
-                item.setInCart(inCart);
+                //item.setInCart(inCart);
 
                 items.add(item);
                 Log.d(TAG, "get: " + item.toString());
@@ -210,11 +210,11 @@ public class GroceryListDataSource {
 
         try{
             ContentValues values = new ContentValues();
-            values.put("description", item.getDescription());
-            int a = item.isOnShoppingList() ? 1 : 0;
-            values.put("isOnShoppingCart", a);
-            int b = item.isInCart() ? 1 : 0;
-            values.put("isInCart", b);
+            //values.put("description", item.getDescription());
+            //int a = item.isOnShoppingList() ? 1 : 0;
+           // values.put("isOnShoppingCart", a);
+           // int b = item.isInCart() ? 1 : 0;
+           // values.put("isInCart", b);
 
 
             String where = "_id = " + item.getId();
@@ -236,11 +236,11 @@ public class GroceryListDataSource {
         open();
         try{
             ContentValues values = new ContentValues();
-            values.put("description", item.getDescription());
-            int a = item.isOnShoppingList() ? 1 : 0;
-            values.put("isOnShoppingCart", a);
-            int b = item.isInCart() ? 1 : 0;
-            values.put("isInCart", b);
+           // values.put("description", item.getDescription());
+            //int a = item.isOnShoppingList() ? 1 : 0;
+            //values.put("isOnShoppingCart", a);
+            //int b = item.isInCart() ? 1 : 0;
+            //values.put("isInCart", b);
 
             rowsaffected = (int)database.insert("tblGroceryList", null, values);
         }

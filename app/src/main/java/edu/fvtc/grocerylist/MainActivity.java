@@ -35,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     ItemAdapter itemAdapter;
     public static int LIST = 1;
     RecyclerView recyclerView;
+    Item newItem;
     //GroceryListDataSource ds;
 
     private View.OnClickListener onClickListener = new View.OnClickListener() {
@@ -46,6 +47,10 @@ public class MainActivity extends AppCompatActivity {
             // gets the selected tag
             Item item = items.get(position);
             Log.d(TAG, "onClick: " + item.toString());
+
+            Intent intent = new Intent(MainActivity.this, ItemEdit.class);
+            intent.putExtra("itemid", item.getId());
+            startActivity(intent);
         }
     };
 
@@ -65,34 +70,44 @@ public class MainActivity extends AppCompatActivity {
 
         //ds = new GroceryListDataSource(this);
         //items = ds.get();
+        Log.d(TAG, "onCreate:  Hello");
+        owner = getSharedPreferences("owner",
+                Context.MODE_PRIVATE)
+                .getString("owner", "");
 
-        owner = getSharedPreferences("owner", Context.MODE_PRIVATE).getString("owner", "");
+        Log.d(TAG, "onCreate: " + owner);
 
-        if (owner.isEmpty())
+        if (!owner.isEmpty())
         {
+            items = new ArrayList<Item>();
+            inShoppingList = new ArrayList<Item>();
+            readOneFromAPI();
+            Log.d(TAG, "onCreate: hooray");
+            //if (items.isEmpty()) {
+            //    ds.refreshData();
+            //    items = ds.get();
+            //    Log.d(TAG, "onCreate: nothing inside already");
+            //}
+
+            recyclerView = findViewById(R.id.rvItems);
+            RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
+            recyclerView.setLayoutManager(layoutManager);
+
+            setAdapter(LIST);
+        }
+        else {
+            Log.d(TAG, "onCreate:  owner is empty");
+            Intent intent = new Intent(MainActivity.this, SetOwner.class);
+            startActivity(intent);
             // start new activity to set it
         }
-
-        readFromAPI();
-        inShoppingList = new ArrayList<Item>();
-
-        //if (items.isEmpty()) {
-        //    ds.refreshData();
-        //    items = ds.get();
-        //    Log.d(TAG, "onCreate: nothing inside already");
-        //}
-
-        recyclerView = findViewById(R.id.rvItems);
-        RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(this);
-        recyclerView.setLayoutManager(layoutManager);
-
-        setAdapter(LIST);
     }
-    private void readFromAPI() {
-        try {
-            Log.d(TAG, "readFromAPI: Start");
 
-            RestClient.execGetRequest(API, this,
+    private void readOneFromAPI() {
+        try {
+            Log.d(TAG, "readOneFromAPI: Start");
+
+            RestClient.execGetRequest(API + "/" + owner, this,
                     new VolleyCallback() {
                         @Override
                         public <T> void onSuccess(ArrayList<T> result) {
@@ -103,11 +118,11 @@ public class MainActivity extends AppCompatActivity {
                     },
                     Item.class);
 
-            Log.d(TAG, "readFromAPI: End");
+            Log.d(TAG, "readOneFromAPI: End");
         }
         catch (Exception e)
         {
-            Log.d(TAG, "readFromAPI: " + e.getMessage());
+            Log.d(TAG, "readOneFromAPI: " + e.getMessage());
         }
     }
 
@@ -129,7 +144,7 @@ public class MainActivity extends AppCompatActivity {
             LIST = 1;
 
             //items = ds.get();
-            readFromAPI();
+            readOneFromAPI();
 
             setTitle("Master List");
 
@@ -142,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
             inShoppingList.clear();
 
             for (Item i : items) {
-                if (i.isOnShoppingList()) {
+                if (i.isOnShoppingList() == 1) {
                     inShoppingList.add(i);
                 }
             }
@@ -160,7 +175,7 @@ public class MainActivity extends AppCompatActivity {
             {
                 for (Item i : items)
                 {
-                    i.setOnShoppingList(false);
+                    i.setOnShoppingList(0);
                     RestClient.execPutRequest(i,
                             API + "/" + i.getId(),
                             MainActivity.this,
@@ -174,13 +189,13 @@ public class MainActivity extends AppCompatActivity {
                     //ds.update(i);
                 }
 
-                readFromAPI();
+                readOneFromAPI();
                 //items = ds.get();
             }
             else {
                 for (Item i : inShoppingList)
                 {
-                    i.setInCart(false);
+                    i.setInCart(0);
                     RestClient.execPutRequest(i,
                             API + "/" + i.getId(),
                             MainActivity.this,
@@ -194,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
                     //ds.update(i);
                 }
 
-                readFromAPI();
+                readOneFromAPI();
                 //items = ds.get();
             }
             //setAdapter(LIST);
@@ -208,7 +223,7 @@ public class MainActivity extends AppCompatActivity {
                 // For each item checked...
                 for (Item i : items)
                 {
-                    if(i.isOnShoppingList()){
+                    if(i.isOnShoppingList() == 1){
                         holdingList.add(i);
                     }
                 }
@@ -228,7 +243,7 @@ public class MainActivity extends AppCompatActivity {
                     //ds.delete(i);
                 }
 
-                readFromAPI();
+                readOneFromAPI();
                 //items = ds.get();
             }
             else {
@@ -236,10 +251,10 @@ public class MainActivity extends AppCompatActivity {
 
                 for (Item i : items)
                 {
-                    if(i.isInCart())
+                    if(i.isInCart() == 1)
                     {
-                        i.setOnShoppingList(false);
-                        i.setInCart(false);
+                        i.setOnShoppingList(0);
+                        i.setInCart(0);
                         RestClient.execPutRequest(i,
                                 API + "/" + i.getId(),
                                 MainActivity.this,
@@ -253,14 +268,14 @@ public class MainActivity extends AppCompatActivity {
                         //ds.update(i);
                     }
                 }
-                readFromAPI();
+                readOneFromAPI();
                 //items = ds.get();
                 //WriteToTextFile();
 
                 inShoppingList.clear();
 
                 for (Item i : items) {
-                    if (i.isOnShoppingList()) {
+                    if (i.isOnShoppingList() == 1) {
                         inShoppingList.add(i);
                     }
                 }
@@ -275,12 +290,14 @@ public class MainActivity extends AppCompatActivity {
     private void setAdapter(int type) {
         if (type == 1)
         {
+            Log.d(TAG, "setAdapter: 1");
             itemAdapter = new ItemAdapter(items, this);
             itemAdapter.setOnItemClickListener(onClickListener);
             recyclerView.setAdapter(itemAdapter);
         }
         else
         {
+            Log.d(TAG, "setAdapter: 2");
             itemAdapter = new ItemAdapter(inShoppingList, this);
             itemAdapter.setOnItemClickListener(onClickListener);
             recyclerView.setAdapter(itemAdapter);
@@ -303,33 +320,34 @@ public class MainActivity extends AppCompatActivity {
                                 // Get the input string
                                 EditText txtAddItem = addView.findViewById(R.id.txtAddItem);
                                 String item = txtAddItem.getText().toString();
-                                int size = items.size() + 1;
+
+
                                 if (LIST == 2) {
-                                    Item newItem = new Item(size, item,true, false, owner, 0.0, 0.0, "");
-                                    RestClient.execPostRequest(newItem,
-                                            API,
-                                            MainActivity.this,
-                                            new VolleyCallback() {
-                                                @Override
-                                                public <T> void onSuccess(ArrayList<T> result) {
-                                                    newItem.setId(((Item)result.get(0)).getId());
-                                                    Log.d(TAG, "onSuccess: ");
-                                                }
-                                            }, Item.class);
+                                    newItem = new Item(0, item,1, 0, owner, 0d, 0d, " ");
+
 
                                     //newItem.setId(ds.getNewId());
 
                                     //ds.insert(newItem);
                                     // inShoppingList.add(newItem);
                                 } else {
-                                    Item newItem = new Item(size, item, false, false, owner, 0.0, 0.0, "");
+                                    newItem = new Item(0, item, 0, 0, owner, 0d, 0d, " ");
 
                                     //newItem.setId(ds.getNewId());
                                     //ds.insert(newItem);
                                 }
                                 Log.d(TAG, "onClick: 4");
-
-                                readFromAPI();
+                                RestClient.execPostRequest(newItem,
+                                        API,
+                                        MainActivity.this,
+                                        new VolleyCallback() {
+                                            @Override
+                                            public <T> void onSuccess(ArrayList<T> result) {
+                                                newItem.setId(((Item)result.get(0)).getId());
+                                                Log.d(TAG, "onSuccess: api list 2");
+                                            }
+                                        }, Item.class);
+                                readOneFromAPI();
                                 //items = ds.get();
                                 //WriteToTextFile();
 
@@ -364,33 +382,33 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void ReadFromTextFile() {
-        try {
-            FileIO fileIO = new FileIO();
-            ArrayList<String> strData = fileIO.readFile(FILENAME, this);
-
-            items = new ArrayList<>();
-
-            for (String s : strData) {
-                String[] data = s.split("\\|");
-                items.add(new Item(
-                        data[0],
-                        Boolean.parseBoolean(data[1]),
-                        Boolean.parseBoolean(data[2])));
-                Log.d(TAG, "ReadFromText: " + items.get(items.size() - 1).getDescription());
-            }
-            Log.d(TAG, "ReadFromText: " + items.size());
-        } catch (Exception e) {
-            Log.d(TAG, "ReadFromTextFile: ");
-            Log.d(TAG, "ReadFromText: " + e.getMessage());
-        }
-    }
+    //private void ReadFromTextFile() {
+    //    try {
+    //        FileIO fileIO = new FileIO();
+    //        ArrayList<String> strData = fileIO.readFile(FILENAME, this);
+//
+    //        items = new ArrayList<>();
+//
+    //        for (String s : strData) {
+    //            String[] data = s.split("\\|");
+    //            items.add(new Item(
+    //                    data[0],
+    //                    Boolean.parseBoolean(data[1]),
+    //                    Boolean.parseBoolean(data[2])));
+    //            Log.d(TAG, "ReadFromText: " + items.get(items.size() - 1).getDescription());
+    //        }
+    //        Log.d(TAG, "ReadFromText: " + items.size());
+    //    } catch (Exception e) {
+    //        Log.d(TAG, "ReadFromTextFile: ");
+    //        Log.d(TAG, "ReadFromText: " + e.getMessage());
+    //    }
+    //}
 
     private void CreateItems() {
         items = new ArrayList<Item>();
-        items.add(new Item("Logan", false, false));
-        items.add(new Item("Matthew", true, false));
-        items.add(new Item("Matthew", false, true));
+        items.add(new Item("Logan", 0, 0));
+        items.add(new Item("Matthew", 1, 0));
+        items.add(new Item("Matthew", 0, 1));
     }
 }
 

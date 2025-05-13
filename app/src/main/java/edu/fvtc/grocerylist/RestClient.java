@@ -159,6 +159,7 @@ public class RestClient {
         catch(Exception e)
         {
             throw e;
+            
         }
     }
     private static <T> void executeRequest(T entity,
@@ -179,7 +180,7 @@ public class RestClient {
             Gson gson = new Gson();
             JSONObject item = new JSONObject(gson.toJson(entity));
 
-            item.put("photo", null);
+            item.put("photo", "");
             item.put("photo", item.get("photoJson"));
 
             final String requestBody = item.toString();
