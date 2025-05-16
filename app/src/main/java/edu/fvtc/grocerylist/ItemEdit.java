@@ -183,6 +183,8 @@ public class ItemEdit extends AppCompatActivity {
         EditText editName = findViewById(R.id.etName);
 
         editName.setEnabled(checked);
+        ImageButton picture = findViewById(R.id.imgItemPhoto);
+        picture.setEnabled(checked);
 
         if(checked)
             editName.requestFocus();
@@ -240,7 +242,7 @@ public class ItemEdit extends AppCompatActivity {
             public void afterTextChanged(Editable s) {
                 Log.d(TAG, "afterTextChanged: ");
                 if(!loading)
-                    item.setItem(s.toString());
+                    item.setControlText(s.toString());
 
             }
         });

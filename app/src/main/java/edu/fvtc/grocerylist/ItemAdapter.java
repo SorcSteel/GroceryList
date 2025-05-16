@@ -4,6 +4,8 @@ import static edu.fvtc.grocerylist.MainActivity.API;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Picture;
 import android.text.Layout;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -29,8 +31,8 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
     public class ItemViewHolder extends RecyclerView.ViewHolder {
 
-        public TextView tvItemName;
-        public CheckBox checkBox;
+        private TextView tvItemName;
+        private CheckBox checkBox;
         private ImageButton imageButtonPhoto;
 
         //private View.OnClickListener onClickListener;
@@ -38,7 +40,7 @@ public class ItemAdapter extends RecyclerView.Adapter {
             super(itemView);
             tvItemName = itemView.findViewById(R.id.tvItemName);
             checkBox = itemView.findViewById(R.id.chkbx);
-            imageButtonPhoto = itemView.findViewById(R.id.imageView);
+            imageButtonPhoto = itemView.findViewById(R.id.imageButton);
 
             itemView.setTag(this);
             itemView.setOnClickListener(onItemClickListener);
@@ -104,10 +106,10 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
                 Bitmap itemPhoto = item.getPhoto();
                 if(itemPhoto != null) {
-                    ItemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
+                    itemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
                 }
                 else {
-                    ItemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
+                    itemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
                 }
 
                 itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -153,10 +155,10 @@ public class ItemAdapter extends RecyclerView.Adapter {
 
             Bitmap itemPhoto = item.getPhoto();
             if(itemPhoto != null) {
-                ItemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
+                itemViewHolder.getImageButtonPhoto().setImageBitmap(itemPhoto);
             }
             else {
-                ItemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
+                itemViewHolder.getImageButtonPhoto().setImageResource(R.drawable.ic_launcher_foreground);
             }
 
             itemViewHolder.getCheckBox().setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {

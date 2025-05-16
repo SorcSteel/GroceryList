@@ -27,6 +27,7 @@ public static final String TAG = "Item";
         return photo;
     }
 
+
     public void setPhoto(Bitmap photo) {
         this.photo = photo;
 
@@ -174,5 +175,11 @@ public static final String TAG = "Item";
 
     public void setLatitude(Double latitude) {
         latitude = latitude;
+    }
+
+    public void setControlText(String value)
+    {
+        this.setItem(value);
+        Log.d(TAG, "setControlText: " + value);
     }
 }
