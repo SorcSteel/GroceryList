@@ -180,8 +180,10 @@ public class RestClient {
             Gson gson = new Gson();
             JSONObject item = new JSONObject(gson.toJson(entity));
 
-            item.put("photo", "");
-            item.put("photo", item.get("photoJson"));
+            item.put("photo", null);
+            //item.put("photo", item.get("photoJson"));
+
+
 
             final String requestBody = item.toString();
             Log.d(TAG, "executeRequest: " + requestBody);

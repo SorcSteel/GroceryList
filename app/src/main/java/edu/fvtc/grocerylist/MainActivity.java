@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
             Item item = items.get(position);
             Log.d(TAG, "onClick: " + item.toString());
 
-            Intent intent = new Intent(MainActivity.this, ItemEdit.class);
+            Intent intent = new Intent(MainActivity.this, ItemMapActivity.class);
             intent.putExtra("itemid", item.getId());
             startActivity(intent);
         }
@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
                 .getString("owner", "");
 
         Log.d(TAG, "onCreate: " + owner);
+
 
         if (!owner.isEmpty())
         {
@@ -323,7 +324,7 @@ public class MainActivity extends AppCompatActivity {
 
 
                                 if (LIST == 2) {
-                                    newItem = new Item(0, item,1, 0, owner, 0d, 0d, " ");
+                                    newItem = new Item(0, item,1, 0, owner, 0d, 0d, null);
 
 
                                     //newItem.setId(ds.getNewId());
@@ -331,7 +332,7 @@ public class MainActivity extends AppCompatActivity {
                                     //ds.insert(newItem);
                                     // inShoppingList.add(newItem);
                                 } else {
-                                    newItem = new Item(0, item, 0, 0, owner, 0d, 0d, " ");
+                                    newItem = new Item(0, item, 0, 0, owner, 0d, 0d, null);
 
                                     //newItem.setId(ds.getNewId());
                                     //ds.insert(newItem);

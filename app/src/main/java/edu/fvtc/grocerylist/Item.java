@@ -166,7 +166,7 @@ public static final String TAG = "Item";
     }
 
     public void setLongitude(Double longitude) {
-        longitude = longitude;
+        this.longitude = longitude;
     }
 
     public Double getLatitude() {
@@ -174,7 +174,7 @@ public static final String TAG = "Item";
     }
 
     public void setLatitude(Double latitude) {
-        latitude = latitude;
+        this.latitude = latitude;
     }
 
     public void setControlText(String value)
